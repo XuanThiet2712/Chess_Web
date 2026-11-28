@@ -392,7 +392,7 @@ function newGame(m,c,v=$('vr').value){if(v==='shuffle')v+=':'+(1+Math.random()*9
 const mine=()=>!busy&&!over&&(mode==='local'||S.t===me);
 async function go(m,remote){busy=true;sel=-1;marks();const p=S.b[m.f],txt=`${p.toUpperCase()==='P'?'':p.toUpperCase()}${sqn(m.f)}${m.cap?'×':'→'}${sqn(m.t)}`;
  if(await duel(m))S={...S,t:S.t==='w'?'b':'w',ep:-1};else{await play(m);moveSt(m);S=make(S,m)}lm=m;paint();const L=$('log');L.textContent+=(S.t==='b'?`${++hist}. `:'      ')+txt+'\n';L.scrollTop=1e5;
- if(net&&!remote)net.emit('mv',{f:m.f,t:m.t,id:myId});busy=false;status();rpgTurn();if(!over&&mode==='ai'&&S.t!==me)setTimeout(ai,350)}
+ if(net&&netSend&&!remote)netSend('mv',{f:m.f,t:m.t,st:S});busy=false;status();rpgTurn();if(!over&&mode==='ai'&&S.t!==me)setTimeout(ai,350)}
 function ai(){rpgAI();const L=moves(S);if(!L.length)return;let best=null,bs=-1e9;
  for(const m of L){const p=S.b[m.f].toUpperCase(),n=make(S,m);let s=Math.random()*.6;if(m.cap)s+=V[(S.b[m.t]||'p').toUpperCase()]*1.2;if(m.pr)s+=8;if(chk(n))s+=.5;
   if(att(n.b,m.t,S.t==='w'?'b':'w'))s-=V[p]*.9;if(!legal(n).length&&chk(n))s+=100;if(s>bs){bs=s;best=m}}
@@ -440,16 +440,31 @@ function rpgAI(){if(!RPG())return;const t=S.t,h=HAND[t],q=Object.keys(ST).filter
  if(i<0||!q.length||Math.random()<.35)return;apply(h.splice(i,1)[0],ST[q[Math.random()*q.length|0]]);refresh()}
 
 /* ---- net/online ---- */
-/* ===== ONLINE ===== */
-async function online(code,host){const room=await claude.use('room');if(!room){$('msg').textContent='Chưa kết nối được phòng online. Hãy mở bằng liên kết đã chia sẻ trong Claude.';return}
- net=await room.join(code);const un=x=>x&&x.data!==undefined&&x.f===undefined&&x.id===undefined?x.data:x;
- newGame('online',host?'w':'b');let ack=false;
- net.on('mv',x=>{x=un(x);if(!x||x.id===myId||busy||over||S.t===me)return;const m=LM.find(q=>q.f===x.f&&q.t===x.t);if(m)go(m,true)});
- net.on('hi',x=>{x=un(x);if(!x||x.id===myId)return;$('st').textContent='Đối thủ đã vào phòng – bắt đầu!';if(host&&!ack){ack=true;net.emit('hi',{id:myId,v:VAR})}if(!host&&x.v&&x.v!==VAR)newGame('online','b',x.v);setTimeout(status,2200)});
- if(host)$('st').textContent=`Mã phòng: ${code} – chờ đối thủ…`;else net.emit('hi',{id:myId})}
-$('b1').onclick=()=>{net=null;newGame('ai','w')};$('b2').onclick=()=>{net=null;newGame('local','w')};
-$('b3').onclick=()=>{const c=Math.random().toString(36).slice(2,6).toUpperCase();online(c,true)};
-$('b4').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c)online(c,false);else $('msg').textContent='Nhập mã phòng trước.'};
+/* Online: phòng chơi qua capability `room` của Artifact.
+   Lưu ý nền tảng: tên phòng bắt buộc viết thường (a-z0-9_.-); chỉ người đã đăng nhập claude.ai và được chia sẻ mới vào được;
+   gửi nước đi cần quyền Contributor trở lên. */
+const roomName=c=>'bc-'+c.toLowerCase().replace(/[^a-z0-9]/g,'');
+const say=t=>{$('msg').textContent=t};
+let netSend=null;
+async function online(code,host){
+ say('Đang kết nối…');let room=null;
+ try{room=window.claude&&await window.claude.use('room')}catch(e){}
+ if(!room)return say('Không kết nối được phòng online: cần mở trang bằng tài khoản Claude đã đăng nhập (link công khai không dùng được).');
+ try{net=await room.join(roomName(code))}catch(e){net=null;return say('Không vào được phòng ('+(e&&e.code||'lỗi')+'). Thử lại hoặc đổi mã.')}
+ newGame('online',host?'w':'b');let got=false,tries=0;
+ const send=(t,d)=>net&&net.emit(t,d).catch(e=>{$('st').textContent=e&&e.code==='not_permitted'?'Bạn chưa có quyền gửi nước đi (cần quyền Contributor trở lên).':'Mất kết nối, đang thử lại…'});
+ netSend=send;
+ net.on('mv',msg=>{const x=msg&&msg.data;if(!x||msg.isMe||busy||over||S.t===me)return;const m=LM.find(q=>q.f===x.f&&q.t===x.t);
+  if(m)go(m,true);else if(x.st){S=x.st;lm=null;build();paint();marks();status()}});     // lệch trạng thái -> đồng bộ lại theo bản của đối thủ
+ net.on('hi',msg=>{const x=msg&&msg.data;if(!x||msg.isMe)return;
+  if(host){send('hi',{v:VAR});$('st').textContent='Đối thủ đã vào phòng – bắt đầu!';setTimeout(status,2500)}
+  else if(!got){got=true;if(x.v&&x.v!==VAR)newGame('online','b',x.v);$('st').textContent='Đã vào phòng – bắt đầu!';setTimeout(status,2500)}});
+ if(host)$('st').textContent=`Mã phòng: ${code.toUpperCase()} – chờ đối thủ…`;
+ else{$('st').textContent='Đang tìm chủ phòng…';const iv=setInterval(()=>{if(got||!net||++tries>20){clearInterval(iv);if(!got&&net)$('st').textContent='Không thấy chủ phòng – kiểm tra lại mã.';return}send('hi',{})},1500);send('hi',{})}}
+const leave=()=>{if(net&&net.leave)net.leave().catch(()=>{});net=null;netSend=null};
+$('b1').onclick=()=>{leave();newGame('ai','w')};$('b2').onclick=()=>{leave();newGame('local','w')};
+$('b3').onclick=()=>online(Math.random().toString(36).slice(2,6),true);
+$('b4').onclick=()=>{const c=$('code').value.trim();if(c)online(c,false);else say('Nhập mã phòng trước.')};
 $('mb').onclick=()=>{$('menu').style.display='flex'};
 
 /* ---- ui/input ---- */
