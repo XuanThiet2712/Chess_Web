@@ -1,5 +1,0 @@
-.env
-storage/logs/*
-storage/bundle.js
-!storage/logs/.gitkeep
-node_modules/
