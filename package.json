@@ -1,0 +1,14 @@
+{
+ "name": "battle-chess-3d",
+ "version": "1.3.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "node build.mjs",
+  "test": "node tests/perft.mjs && node tests/license.test.mjs && node tests/ai.test.mjs && node tests/variants.test.mjs && node tests/features.test.mjs && node tests/four.test.mjs && node tests/server.test.mjs && node tests/transport.test.mjs",
+  "keygen": "node tools/keygen.mjs",
+  "issue": "node tools/issue.mjs",
+  "puzzles": "node tools/genpuzzles.mjs",
+  "server": "cd server && npm install && npm start"
+ }
+}

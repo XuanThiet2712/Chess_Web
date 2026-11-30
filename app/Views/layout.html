@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Battle Chess 3D – Cờ vua 3D miễn phí</title>
+<style>/*CSS*/</style></head><body>
+<div id="shell">
+<nav id="side"><div class="logo">♞<span>Battle<br>Chess</span></div>
+<button id="mb" class="nv"><i>♟</i><span>Chơi</span></button><button id="pzbtn" class="nv"><i>🧩</i><span>Thử thách</span></button><button id="lbbtn" class="nv"><i>🏆</i><span>Xếp hạng</span></button>
+<button id="hsbtn" class="nv"><i>📜</i><span>Lịch sử</span></button><button id="pfbtn" class="nv"><i>👤</i><span>Hồ sơ</span></button><button id="stbtn" class="nv"><i>⚙️</i><span>Cài đặt</span></button>
+<div class="grow"></div><button id="dwbtn" class="nv" title="Vinh danh"><i>🏅</i></button><button id="uibtn" class="nv" title="Sáng/Tối"><i>🌗</i></button><button id="fbtn" class="nv"><i>⟲</i><span>Xoay</span></button><button id="sbtn" class="nv"><i>🔊</i></button><button id="dbtn" class="nv"><i>💖</i></button><button id="vipbtn" class="nv vipb">👑</button></nav>
+<main id="stage"><div id="app"></div><div id="evb"><div id="evf"></div></div><div id="rp" style="display:none"><button id="rp1">⏮</button><button id="rp2">◀</button><button id="rp5">▶</button><button id="rp3">▶|</button><button id="rp4">⏭</button><span id="rpi"></span><button id="rpx">✕ Thoát</button></div><div id="cards"></div><div id="info"></div></main>
+<aside id="panel">
+<div id="st">…</div>
+<div id="p4"><div id="p4c"></div><button id="p4go" class="pri">▶ Bắt đầu</button></div>
+<div id="pkt" class="pkr"></div>
+<div class="pbar" id="pt"><span class="av">🤖</span><b id="nt"></b><span class="cap" id="ct"></span><span class="clk" id="kt"></span></div>
+<div id="log"></div>
+<div class="acts"><button id="ubtn" title="Đi lại">⟲ Đi lại</button><button id="hbtn" title="Gợi ý">💡 Gợi ý</button><button id="nbtn">↻ Mới</button><button id="rbtn">🏳 Thua</button></div>
+<div class="pbar bot" id="pb"><span class="av">🙂</span><b id="nb"></b><span class="cap" id="cb"></span><span class="clk" id="kb"></span></div>
+<div id="pk" class="pkr"></div>
+</aside></div>
+<div id="toast"></div>
+<div id="over" class="modal"><div><h1 id="ovt"></h1><p id="ovm" class="sub pre"></p><div id="ovb" class="grid"></div></div></div>
+<div id="promo" class="modal"><div><h1>Phong cấp thành</h1><div id="promob" class="promob"></div></div></div>
+<div id="pz" class="modal"><div><h1>🧩 Thử thách chiếu hết</h1><p class="sub">Trắng đi trước – tìm nước chiếu hết. Mỗi bài chỉ có một đáp án đúng.</p><div id="pzgrid" class="pzgrid"></div><p id="pzs" class="sub"></p><button data-close>Đóng</button></div></div>
+<div id="lb" class="modal"><div><h1>🏆 Bảng xếp hạng</h1><div id="lbtabs" class="tabs"></div><div id="lbrows" class="lbl"></div><p id="lbnote" class="sub"></p><button data-close>Đóng</button></div></div>
+<div id="hs" class="modal"><div><h1>📜 Lịch sử ván</h1><div id="hsl" class="lbl"></div><button data-close>Đóng</button></div></div>
+<div id="pf" class="modal"><div><h1>👤 Hồ sơ</h1><p id="pfstats" class="sub"></p><div id="pfach" class="bdgs"></div><button data-close>Đóng</button></div></div>
+<div id="set" class="modal"><div><h1>⚙️ Cài đặt</h1><label class="row">Giao diện<select id="sui"><option value="auto">Tự động (theo máy)</option><option value="dark">🌙 Tối</option><option value="light">☀️ Sáng</option></select></label><div class="row"><span class="sub">Màu nhấn</span><div id="sacc" class="sacc"></div></div><label class="row">Âm lượng<input id="svol" type="range" min="0" max="100"></label>
+<label class="chk"><input id="sq" type="checkbox"> Tự động phong Hậu (không hỏi)</label><label class="chk"><input id="sd" type="checkbox"> Hiện chấm nước đi hợp lệ</label><label class="chk"><input id="sf" type="checkbox"> Tự xoay bàn mỗi lượt (2 người 1 máy)</label><button data-close>Xong</button></div></div>
+<div id="menu" class="modal" style="display:flex"><div>
+<button id="mclose" class="x" title="Đóng">✕</button>
+<h1>♞ BATTLE CHESS 3D</h1><p class="sub">Cờ vua 3D miễn phí · 14 chế độ · quân ăn quân là một trận giao chiến</p>
+<div class="prof"><span class="av">🙂</span><input id="pname" maxlength="16" placeholder="Tên của bạn"><div class="rt"><b id="prate">1000</b><small>Elo</small></div></div><small id="pst" class="sub"></small>
+<div class="step">① Chọn chế độ</div>
+<div id="modes" class="mgrid"></div><select id="vr" hidden></select>
+<div class="step">② Giao diện &amp; thiết lập</div>
+<select id="th"><option value="war" selected>⚔️ Chiến trường (siêu sống động, có máu)</option><option value="soldier">🪖 Chiến binh</option><option value="classic">♜ Cổ điển</option><option value="flat">▦ 2D phẳng</option><option value="neon">💠 Neon</option></select>
+<div class="two"><label class="row">Đồ họa<select id="q"><option value="auto">Tự động</option><option value="high">Cao</option><option value="mid">Vừa</option><option value="low">Thấp</option></select></label>
+<label class="row">Giờ<select id="tc"><option value="0">Không giới hạn</option><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option></select></label></div>
+<div class="two"><label class="row">Máy<select id="lv"><option value="1">Dễ</option><option value="2" selected>Vừa</option><option value="3">Khó</option></select></label>
+<label class="chk"><input type="checkbox" id="gore" checked> 🩸 Hiệu ứng máu</label></div>
+<div id="hint"></div>
+<div class="step">③ Bắt đầu</div>
+<div class="grid"><button id="b1" class="pri">🤖 Đấu với máy</button><button id="b2">👥 2 người 1 máy</button><button id="b3">🌐 Tạo phòng online</button><button id="b4">Vào phòng</button></div>
+<input id="code" placeholder="Mã phòng (nếu vào phòng)" maxlength="8" style="text-transform:uppercase;text-align:center">
+<div id="msg"></div>
+<button id="vipbtn2" class="vip">👑 Nâng cấp VIP</button>
+<button id="dbtn2" class="ghost">💖 Ủng hộ tác giả</button>
+<p class="sub">Chạm quân rồi chạm ô sáng để đi · Kéo để xoay · Cuộn/chụm để zoom</p>
+</div></div>
+<div id="vip" class="modal"><div><h1>👑 VIP</h1>
+<ul class="perks"><li>3 giao diện cao cấp: Chiến trường, Chiến binh, Neon</li><li>Solo RPG: máu, công, thẻ bài ngẫu nhiên</li><li>Máy đánh mức Khó</li><li>Huy hiệu 👑 bên cạnh tên</li></ul>
+<div id="vqr"></div><p id="vprice" class="sub"></p>
+<input id="vkey" placeholder="Dán mã kích hoạt (BC1-…)"><button id="vact" class="pri">Kích hoạt</button><div id="vmsg"></div><button id="vclose" class="ghost">Đóng</button></div></div>
+<div id="donate" class="modal"><div><h1>💖 Cảm ơn bạn!</h1><div id="qr"></div><p id="dn" class="sub"></p><button id="dwopen" class="ghost">🏅 Bảng vinh danh nhà hảo tâm</button><button id="dclose">Đóng</button></div></div>
+<div id="dw" class="modal"><div><h1>🏅 Vinh danh nhà hảo tâm</h1><div id="dws" class="stats"></div><div id="dwl" class="lbl"></div>
+<div id="dwform" class="dwform" style="display:none"><input id="dn1" placeholder="Tên" maxlength="20"><input id="dn2" type="number" min="1" placeholder="Số tiền (VND)"><input id="dn3" placeholder="Lời nhắn (tuỳ chọn)" maxlength="80"><button id="dwadd" class="pri">+ Thêm</button></div>
+<p class="sub">Danh sách do chủ game cập nhật sau khi xác nhận chuyển khoản. Xin cảm ơn mọi sự ủng hộ 💖</p><button data-close>Đóng</button></div></div>
+<!--VENDOR-->
+<script>/*JS*/</script></body></html>
