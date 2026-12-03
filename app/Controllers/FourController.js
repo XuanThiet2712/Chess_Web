@@ -9,7 +9,7 @@ function p4ui(){const G=G4,s=G.S,box=$('p4c');box.innerHTML='';
   for(let c=0;c<4;c++){const d=document.createElement('div'),dot=document.createElement('i'),n=document.createElement('b'),e=document.createElement('em');d.className='p4c'+(s.t===c&&!G.over?' on':'')+(s.alive[c]?'':' dead');dot.style.background=P4CSS[c];
     n.textContent=G.names[c]+(G.bots[c]?' 🤖':'')+(G.m!=='local'&&c===G.seat?' (bạn)':'');e.textContent=s.alive[c]?s.sc[c]+' đ':'☠️';d.append(dot,n,e);box.appendChild(d)}
   $('p4go').style.display=G.started?'none':''}
-function status4(){const G=G4,s=G.S;if(!G.started)return;const mineT=!G.bots[s.t]&&(G.m==='local'||s.t===G.seat);$('st').textContent=`Lượt ${P4NAME[s.t]} · ${G.names[s.t]}${mineT&&G.m!=='local'?' – đến lượt bạn':''}`}
+function status4(){chip();const G=G4,s=G.S;if(!G.started)return;const mineT=!G.bots[s.t]&&(G.m==='local'||s.t===G.seat);$('st').textContent=`Lượt ${P4NAME[s.t]} · ${G.names[s.t]}${mineT&&G.m!=='local'?' – đến lượt bạn':''}`}
 function paint4(){const G=G4,s=G.S,L=G.sel>=0?gen4(s,s.t).filter(m=>m.f===G.sel):[];
   T4.forEach((t,i)=>{if(!t)return;let e=0;if(G.lm&&(i===G.lm.f||i===G.lm.t))e=0x4a3a00;if(i===G.sel)e=0x8a6a00;t.material.emissive.setHex(e);D4[i].visible=R4[i].visible=false});
   L.forEach(m=>{(m.cap?R4:D4)[m.t].visible=true})}
@@ -36,7 +36,7 @@ function resign4(){const G=G4;if(!G||G.over||G.busy)return;if(G.m==='online')ret
   const s=G.S,c=G.m==='local'?s.t:G.seat;if(!s.alive[c])return;const b=s.b.map(p=>p&&p.c===c?null:p),alive=s.alive.slice();alive[c]=0;const ns={...s,b,alive,elim:c};ns.t=s.t===c?next4(ns,c):s.t;
   for(const k of Object.keys(PM4))if(!b[k]){sc.remove(PM4[k]);delete PM4[k]}G.S=ns;toast(`🏳 ${G.names[c]} đầu hàng`);afterMove4()}
 /* Online 4 người: r = transport đã mở; host tự ngồi ghế 0 (Đỏ), người vào sau lần lượt ngồi ghế trống, bấm "Bắt đầu" thì ghế trống do máy chơi. */
-function online4(r,host,init,code){net=r;const seats=init?init.seats.slice():[myId,null,null,null],names=init?init.names.slice():[PF.d.name,'','',''];
+function online4(r,host,init,code,auto){net=r;const seats=init?init.seats.slice():[myId,null,null,null],names=init?init.names.slice():[PF.d.name,'','',''];
   const send=(t,d)=>net&&net.emit(t,d).catch(()=>toast('Mất kết nối…'));netSend=send;
   const cfg=()=>({names:names.map((n,i)=>n||(seats[i]?`Người chơi ${i+1}`:`Máy ${i}`)),bots:seats.map(s=>!s),seat:Math.max(0,seats.indexOf(myId))});
   const refresh=()=>{if(!G4)return;const c=cfg();G4.names=c.names;G4.bots=c.bots;G4.seat=c.seat;p4ui()};
@@ -48,5 +48,6 @@ function online4(r,host,init,code){net=r;const seats=init?init.seats.slice():[my
   net.on('start',msg=>{if(host||!G4)return;refresh();G4.started=true;p4ui();status4()});
   net.on('m4',msg=>{if(!msg.isMe)recv4(msg.data)});
   G4.startGame=()=>{if(!host||G4.started)return;G4.started=true;refresh();send('start',{seats,names});p4ui();status4();botTurn()};
+  if(host&&auto)setTimeout(()=>{if(G4&&G4.startGame)G4.startGame()},5000);          // ghép trận tự động: tự bắt đầu sau 5 giây
   if(!host)send('hi',{id:myId,n:PF.d.name})}
 const start4go=()=>{if(G4&&G4.startGame)G4.startGame()};

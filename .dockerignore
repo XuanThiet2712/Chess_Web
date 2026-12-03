@@ -1,0 +1,5 @@
+node_modules
+storage/keys
+storage/logs
+.git
+*.zip

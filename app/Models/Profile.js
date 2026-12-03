@@ -3,7 +3,7 @@ const PF={d:{name:'Người chơi',rating:1000,w:0,l:0,dr:0,streak:0,best:0,hw:0
 let assisted=false,LASTDELTA='';
 function pfLoad(){try{Object.assign(PF.d,JSON.parse(localStorage.getItem('bc.profile')||'{}'))}catch(e){}}
 function pfSave(){try{localStorage.setItem('bc.profile',JSON.stringify(PF.d))}catch(e){}}
-function pfRender(){const p=PF.d;$('pname').value=p.name;$('prate').textContent=p.rating;$('pst').textContent=`${p.w} thắng · ${p.l} thua · ${p.dr} hòa · chuỗi ${p.streak}`}
+function pfRender(){const p=PF.d;$('pname').value=p.name;$('prate').textContent=p.rating;$('pst').textContent=`Chuỗi thắng ${p.streak} · tốt nhất ${p.best}`;$('pw').textContent=p.w;$('pl').textContent=p.l;$('pd').textContent=p.dr;$('pach').textContent=`${p.ach.length}/${ACH.length}`}
 function onGameEnd(win){const p=PF.d;LASTDELTA='';if(mode==='local'||mode==='puzzle'||mode==='replay')return;const s=win===null?.5:win===me?1:0;
   if(!p.vs.includes(K()))p.vs.push(K());
   if(s===1){p.w++;p.streak++;p.best=Math.max(p.best,p.streak);if(mode==='ai'&&LEVEL()===3&&!assisted&&!RPG())p.hw++}else if(s===0){p.l++;p.streak=0}else p.dr++;

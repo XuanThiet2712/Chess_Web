@@ -10,7 +10,7 @@ function board4(){if(B4)return;B4=new THREE.Group();sc.add(B4);const fr=new THRE
     const o=new THREE.Mesh(rg,rm);o.rotation.x=-Math.PI/2;o.position.copy(pos4(i));o.position.y=.03;o.visible=false;B4.add(o);R4[i]=o}}
 function mode4View(on){board4();B4.visible=on;tiles.forEach(t=>{t.visible=!on});frame.visible=!on;Object.values(PM).forEach(g=>{g.visible=!on});
   for(let q=0;q<64;q++){dots[q].visible=rings[q].visible=false}if(FOGT)FOGT.forEach(m=>{m.visible=false});
-  const k=sun.shadow.camera,e=on?11:7;k.left=k.bottom=-e;k.right=k.top=e;k.updateProjectionMatrix();tR=on?Math.max(tR,23):($('app').clientWidth/$('app').clientHeight<1?19:13)}
+  const k=sun.shadow.camera,e=on?11:7;k.left=k.bottom=-e;k.right=k.top=e;k.updateProjectionMatrix();if(COORDS.length)coordsUpdate();tR=on?Math.max(tR,23):($('app').clientWidth/$('app').clientHeight<1?19:13)}
 function mk4(p){const g=THEMES.classic(p.t);g.userData.mat.color.setHex(P4HEX[p.c]);g.rotation.y=g.userData.base=ROT4[p.c];return g}
 function draw4(){Object.values(PM4).forEach(g=>sc.remove(g));for(const k in PM4)delete PM4[k];G4.S.b.forEach((p,i)=>{if(p){const g=mk4(p);g.position.copy(pos4(i));sc.add(g);PM4[i]=g}})}
 function pick4(e){const rc=new THREE.Raycaster(),r=cv.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);

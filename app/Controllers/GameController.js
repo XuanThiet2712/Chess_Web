@@ -25,9 +25,9 @@ async function go(m,remote){
   if(net&&netSend&&!remote)netSend('mv',{m:{f:m.f,t:m.t,drop:m.drop,duck:m.duck,pr:m.pr},st:S});
   if(SET.flip&&mode==='local')tA=S.t==='w'?0:Math.PI;
   busy=false;updateStatus();rpgTurn();clockTurn();
-  if(!over&&mode==='ai'&&S.t!==me)setTimeout(ai,350);
+  if(!over&&mode==='ai'&&S.t!==me)setTimeout(aiMove,350);
   if(!over&&mode==='puzzle'&&S.t==='b')setTimeout(()=>go(puzzleDefense(S),true),550)}
-function ai(){rpgAI();if(over||mode!=='ai')return;const L=moves(S);if(!L.length)return;go(SEARCH.includes(K())&&!RPG()?aiBest(S,LEVEL()):aiGreedy(L),false)}
+function aiMove(){rpgAI();if(over||mode!=='ai')return;const L=moves(S);if(!L.length)return;go(SEARCH.includes(K())&&!RPG()?aiBest(S,LEVEL()):aiGreedy(L),false)}
 function undo(){if(G4||busy||!HIST.length||mode==='online'||mode==='puzzle'||mode==='replay'||RPG())return;let h;
   if(mode==='ai'){do{h=HIST.pop()}while(HIST.length&&!(h.S.t===me&&!h.S.ph))}else h=HIST.pop();
   S=h.S;lm=h.lm;hist=h.hist;$('log').textContent=h.log;REC.length=h.rec;over=false;ended=false;assisted=true;hintM=null;sel=-1;selDrop=null;build();paint();marks();updateStatus();clockTurn();$('over').style.display='none'}

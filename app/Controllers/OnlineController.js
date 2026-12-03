@@ -1,10 +1,11 @@
 /* OnlineController – phòng chơi online 2 người (4 người xem FourController). Truyền tin qua Core/Transport. */
 const say=t=>{$('msg').textContent=t};
 let netSend=null;
-async function online(code,host){
+async function online(code,host,auto){
  say('Đang kết nối…');let r=null;try{r=await netOpen(code)}catch(e){}
  if(!r)return say('Không kết nối được. Hãy chạy máy chủ online (thư mục server/) hoặc mở bằng Claude khi đã đăng nhập.');
- net=r;if(host&&$('vr').value==='fourp')return online4(r,true,null,code);
+ net=r;if(host&&$('pubroom').checked&&LOBBY)LOBBY.send({t:'publish',code,vr:$('vr').value,tc:$('tc').value});
+ if(host&&$('vr').value==='fourp')return online4(r,true,null,code,auto);
  newGame('online',host?'w':'b',$('vr').value==='fourp'?'classic':$('vr').value);let got=false,tries=0;
  const send=(t,d)=>net&&net.emit(t,d).catch(e=>{$('st').textContent=e&&e.code==='not_permitted'?'Bạn chưa có quyền gửi nước đi (cần quyền Contributor trở lên).':'Mất kết nối, đang thử lại…'});netSend=send;
  net.on('mv',msg=>{const x=msg&&msg.data;if(!x||msg.isMe||busy||over||S.t===me)return;const y=x.m||{},m=LM.find(q=>q.f===y.f&&q.t===y.t&&q.drop===y.drop&&q.pr===y.pr&&!!q.duck===!!y.duck);

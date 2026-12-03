@@ -54,3 +54,18 @@ cd server && npm install && npm start     # http://localhost:3000  (PORT=... đ�
 Mở trang từ máy chủ này thì client tự nối tới `ws(s)://<cùng tên miền>/ws` – chỉ cần chia sẻ mã phòng. Triển khai công khai: đẩy cả thư mục lên Render/Railway/Fly.io/VPS (Node 18+, lệnh chạy `node server/index.js`, nhớ chạy `npm install` trong `server/` và `npm run build` ở gốc). Nếu trang và máy chủ khác tên miền, điền `WS_URL=wss://…/ws` trong `.env` rồi build lại. Không cấu hình gì thì client quay về phòng Claude `room` (khi mở trong Claude).
 **Cờ 4 người (FFA):** bàn chữ thập 14×14 (`Models/Four.js`, `Views/Four.js`, `Controllers/FourController.js`). Bắt Vua = loại phe; còn một phe là thắng; hết 300 nước tính điểm. Chơi với 3 máy, 4 người 1 máy, hoặc online (chủ phòng bấm “Bắt đầu”, ghế trống do máy chơi).
 **Sáng/Tối:** `Views/UiTheme.js` + biến màu trong `assets/css/styles.css`; 5 màu nhấn. **Vinh danh:** `config/donors.json` (tĩnh) + db `donors` (chủ ghi trong trang). 
+
+## v1.4 – Tự tìm đối thủ (không cần Claude)
+- **Tự ghép trận:** nút “🔎 Tìm đối thủ tự động” xếp bạn vào hàng chờ theo *chế độ + giờ*; máy chủ ghép hai người có Elo gần nhau (khoảng cho phép nới dần ~40 Elo/giây chờ). Cờ 4 người: đủ 4 người là bắt đầu, hoặc chờ ~15 giây thì ghép ≥2 người, ghế trống do máy chơi, tự bắt đầu sau 5 giây.
+- **Phòng công khai:** tick “Công khai phòng tôi tạo” khi tạo phòng; nút “📋 Phòng công khai” liệt kê các phòng đang chờ để bấm Vào. **Đếm người online** hiện trong menu.
+- Tất cả nằm ở `server/index.js` (không cơ sở dữ liệu, không đăng nhập) + `app/Controllers/MatchController.js`.
+- **Triển khai lên mạng (miễn phí/rẻ):** `Dockerfile` và `render.yaml` có sẵn. Render: tạo Web Service từ repo, Build `npm run build && cd server && npm install`, Start `node server/index.js`. Đặt `ALLOWED_ORIGINS` nếu muốn chỉ cho tên miền của bạn dùng.
+- Trong Claude (bản artifact) không có sảnh ghép trận – chỉ dùng được “Tạo phòng/Vào phòng” bằng mã.
+
+## v1.5 – Đồ hoạ rõ nét, 2D thật, giao diện linh hoạt
+- **Staunton 3D** (mặc định): quân cờ chuẩn, dễ nhìn nhất. **2D thật**: sprite vector phẳng trên bàn xanh–kem, luôn đứng thẳng theo hướng nhìn. **Vòng màu dưới quân** và **toạ độ a–h/1–8** (bật/tắt trong Cài đặt).
+- **Linh hoạt:** bảng trái/phải, thu gọn thanh bên, sáng/tối + 5 màu nhấn, toàn màn hình, phím tắt (`?` để xem), hộp thoại Hướng dẫn.
+- **Chuyên nghiệp:** `docs/` (kiến trúc, giao thức), `CHANGELOG.md`, `.editorconfig`, ESLint (`npm run lint`), CI GitHub Actions, thêm test dựng quân. Cài thư viện kiểm thử: `npm install` (một lần).
+
+## v2.0 – Giao diện mới hoàn toàn
+Hệ thiết kế sáng/tối (xem `docs/DESIGN.md`), trang chủ dạng bảng điều khiển, thanh công cụ nổi, thẻ chế độ & giao diện quân có xem trước, nút phân đoạn, biểu tượng SVG. `npm test` gồm cả `tests/dom.test.mjs` (chạy toàn bộ giao diện trong jsdom).
