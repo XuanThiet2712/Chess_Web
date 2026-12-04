@@ -2,6 +2,7 @@
 import fs from 'fs';import {fileURLToPath} from 'url';
 const root=fileURLToPath(new URL('./',import.meta.url)),r=f=>fs.readFileSync(root+f,'utf8'),cfg=JSON.parse(r('config/build.json')),env={};
 if(fs.existsSync(root+'.env'))for(const l of r('.env').split('\n')){const m=l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);if(m&&cfg.publicEnv.includes(m[1]))env[m[1]]=m[2].replace(/^["']|["']$/g,'')}
+for(const k of cfg.publicEnv)if(process.env[k]!==undefined)env[k]=process.env[k];   // biến môi trường của nơi triển khai (Render/Railway…) ghi đè .env
 const donors=fs.existsSync(root+'config/donors.json')?JSON.parse(r('config/donors.json')):[];
 const js=[`const ENV=${JSON.stringify(env)};`,`const DONORS_STATIC=${JSON.stringify(donors)};`,...cfg.order.map(m=>`/* ---- ${m} ---- */\n`+r(m))].join('\n');
 const vendor=JSON.parse(r('vendor/libs.json')).map(l=>`<script src="${l.url}"></script>`).join('\n'),css=r('assets/css/styles.css');
